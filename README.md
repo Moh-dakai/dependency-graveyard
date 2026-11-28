@@ -2,7 +2,7 @@
 
 Paste a `package.json` and walk through a haunted graveyard where every dependency is a tombstone: **dead** (deprecated or 2+ years without a release), **sickly** (1-2 years) or **alive**. Dead ones glow with a ghost orb and come first, so you see what to replace.
 
-- Live demo: _(add GitHub Pages URL after deploy)_
+- Live demo: https://moh-dakai.github.io/dependency-graveyard/
 - Run locally: open `index.html` (no build, no dependencies). Tests: `node --test`.
 - Privacy: your file stays in the browser; only package names go to `registry.npmjs.org`.
 - Honest limits: a quiet package may simply be finished; classification is by release age and deprecation flag only.
