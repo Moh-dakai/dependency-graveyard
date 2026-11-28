@@ -1,0 +1,7 @@
+{
+  "name": "Run tests when logic changes",
+  "version": "1",
+  "description": "Runs the unit tests whenever classify.js or test.js is saved.",
+  "when": { "type": "fileEdited", "patterns": ["classify.js", "test.js"] },
+  "then": { "type": "askAgent", "prompt": "Run `node --test` and report failures. If a rule changed in classify.js, check that test.js covers it and .kiro/specs/graveyard/requirements.md still matches." }
+}
