@@ -50,6 +50,29 @@
     return name + ' vanished without a trace.';
   }
 
-  const api = { classify, parsePackageJson, epitaph, alternative, ALTERNATIVES };
+  // Markdown obituary report (R6). Pure: `now` is injectable for tests.
+  function buildReport(results, now) {
+    const when = new Date(now || Date.now()).toISOString();
+    const count = s => results.filter(r => r.c.status === s).length;
+    const emoji = { dead: '⚰', sickly: '🤒', alive: '✅', unknown: '❓' };
+    const lines = [
+      '# Dependency Obituary Report', '',
+      'Scanned: ' + when,
+      'Packages: ' + results.length + '  |  Dead: ' + count('dead') + '  |  Sickly: ' + count('sickly') +
+        '  |  Alive: ' + count('alive') + '  |  Unknown: ' + count('unknown'),
+      '', '---', '',
+    ];
+    for (const r of results) {
+      lines.push('## ' + (emoji[r.c.status] || '•') + ' ' + r.name + ' — ' + r.c.status.toUpperCase());
+      lines.push('**Reason:** ' + r.c.reason);
+      if (r.meta && r.meta.deprecated) lines.push('**Deprecated:** ' + r.meta.deprecated);
+      const alt = alternative(r.name);
+      if (alt) lines.push('**Alternative:** ' + alt);
+      lines.push('');
+    }
+    return lines.join('\n');
+  }
+
+  const api = { classify, parsePackageJson, epitaph, alternative, buildReport, ALTERNATIVES };
   if (typeof module !== 'undefined') module.exports = api; else root.Classify = api;
 })(typeof window !== 'undefined' ? window : globalThis);

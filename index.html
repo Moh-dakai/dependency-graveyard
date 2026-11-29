@@ -114,30 +114,6 @@ async function pool(items, n, fn) { // bounded concurrency
 // Keep the last results array so the export button can use it.
 let lastResults = [];
 
-function buildReport(results) {
-  const now = new Date().toISOString();
-  const count = s => results.filter(r => r.c.status === s).length;
-  const emoji = { dead: '⚰', sickly: '🤒', alive: '✅', unknown: '❓' };
-  const lines = [
-    '# Dependency Obituary Report',
-    '',
-    `Scanned: ${now}`,
-    `Packages: ${results.length}  |  Dead: ${count('dead')}  |  Sickly: ${count('sickly')}  |  Alive: ${count('alive')}  |  Unknown: ${count('unknown')}`,
-    '',
-    '---',
-    '',
-  ];
-  for (const r of results) {
-    lines.push(`## ${emoji[r.c.status] || '•'} ${r.name} — ${r.c.status.toUpperCase()}`);
-    lines.push(`**Reason:** ${r.c.reason}`);
-    if (r.meta && r.meta.deprecated) lines.push(`**Deprecated:** ${r.meta.deprecated}`);
-    const alt = Classify.alternative(r.name);
-    if (alt) lines.push(`**Alternative:** ${alt}`);
-    lines.push('');
-  }
-  return lines.join('\n');
-}
-
 function renderResurrectPanel(r) {
   const alt = Classify.alternative(r.name);
   const dep = r.meta && r.meta.deprecated ? `<dt>Deprecated</dt><dd>${esc(String(r.meta.deprecated).slice(0, 200))}</dd>` : '';
@@ -198,7 +174,7 @@ $('#go').onclick = run;
 $('#sample').onclick = () => { $('#pkg').value = JSON.stringify(SAMPLE, null, 2); run(); };
 $('#export').onclick = () => {
   if (!lastResults.length) return;
-  const md = buildReport(lastResults);
+  const md = Classify.buildReport(lastResults);
   const blob = new Blob([md], { type: 'text/markdown' });
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');

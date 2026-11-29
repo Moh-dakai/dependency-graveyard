@@ -23,4 +23,4 @@
 - [x] 10. Add "Export obituary report" button below the summary div. On click: call `buildReport`, create a `Blob('text/markdown')`, trigger download as `obituary-<timestamp>.md` via a temporary `<a>`, revoke the object URL.
 
 ## Deploy
-- [ ] 11. Deploy to GitHub Pages and record live demo URL in README.
+- [x] 11. Deploy to GitHub Pages and record live demo URL in README.

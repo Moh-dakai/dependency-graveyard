@@ -1,0 +1,7 @@
+{
+  "name": "Keep README in sync with specs",
+  "version": "1",
+  "description": "When a spec changes, check that the README feature list still matches it.",
+  "when": { "type": "fileEdited", "patterns": [".kiro/specs/**/*.md"] },
+  "then": { "type": "askAgent", "prompt": "A spec in .kiro/specs changed. Compare the requirements (R1..Rn) with the feature list in README.md. Update README.md so every implemented requirement is described in one plain sentence. Do not describe tasks that are still unchecked in tasks.md." }
+}
