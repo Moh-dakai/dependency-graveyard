@@ -38,3 +38,11 @@ Who did what, so the write-up stays honest. Items marked **[you]** need a line o
 
 ## 7. MCP
 - **[you]** Did you add the fetch MCP server in Kiro? If yes, it's probably how the downloads API shape got "confirmed via live API call". Write one line. If not, leave MCP out of the write-up.
+
+## Facts from the Kiro CLI session log (~/.kiro/sessions, 2026-11-29 10:25-10:40 UTC)
+- Tool: Kiro CLI, v3 agent, model Auto, autopilot on, spec workflow "quick". Session: "Build Resurrection Guide spec".
+- Steering docs were auto-injected each turn (3 steering_inclusion events).
+- Used `/spec` for the feature, plus live steering (a message sent mid-run).
+- Kiro's built-in web_fetch was used 4 times on api.npmjs.org (moment, request, a missing package, a missing scoped package). No MCP server was added.
+- Kiro ran `node --test` 3 times itself. 38 tool calls in total (read_file, fs_write, str_replace, execute_pwsh, web_fetch).
+- The spec was approved as generated (no manual edits in the log).
