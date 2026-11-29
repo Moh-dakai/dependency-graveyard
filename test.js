@@ -31,3 +31,10 @@ test('parse rejects bad json', () => assert.throws(() => parsePackageJson('nope'
 test('epitaph exists for every status', () => {
   for (const s of ['alive', 'sickly', 'dead', 'unknown']) assert.ok(epitaph('x', { status: s }).length > 5);
 });
+
+const { alternative } = require('./classify');
+test('alternative returns suggestion for known package', () => assert.ok(alternative('request').includes('fetch')));
+test('alternative returns suggestion for moment', () => assert.ok(alternative('moment').includes('dayjs')));
+test('alternative is case-insensitive', () => assert.equal(alternative('Moment'), alternative('moment')));
+test('alternative returns null for unknown package', () => assert.equal(alternative('some-obscure-pkg'), null));
+test('alternative returns null for empty input', () => assert.equal(alternative(''), null));

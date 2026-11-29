@@ -2,6 +2,26 @@
 (function (root) {
   const YEAR = 365.25 * 86400000;
 
+  // Curated maintained alternatives for commonly dead/sickly packages.
+  const ALTERNATIVES = {
+    'request':    'undici or native fetch',
+    'moment':     'dayjs or date-fns',
+    'node-uuid':  'uuid',
+    'left-pad':   'String.prototype.padStart',
+    'bower':      'npm',
+    'underscore': 'lodash or native ES6+',
+    'q':          'native Promise',
+    'bluebird':   'native Promise',
+    'grunt':      'npm scripts or vite',
+    'gulp':       'npm scripts or vite',
+  };
+
+  // Returns the suggested alternative string, or null if none known.
+  function alternative(name) {
+    if (!name) return null;
+    return ALTERNATIVES[String(name).toLowerCase()] || null;
+  }
+
   // Returns {status:'alive'|'sickly'|'dead'|'unknown', reason, ageYears}
   function classify(meta, now) {
     now = now || Date.now();
@@ -30,6 +50,6 @@
     return name + ' vanished without a trace.';
   }
 
-  const api = { classify, parsePackageJson, epitaph };
+  const api = { classify, parsePackageJson, epitaph, alternative, ALTERNATIVES };
   if (typeof module !== 'undefined') module.exports = api; else root.Classify = api;
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -51,6 +51,14 @@ button.ghost{background:transparent}
 @keyframes float{50%{transform:translateY(-8px);opacity:.6}}
 .stone:not(.dead) .orb{display:none}
 .foot{color:var(--mut);font-size:13px;margin-top:40px}
+.resurrect-btn{margin-top:10px;font-size:12px;padding:5px 12px;background:linear-gradient(#2a3a26,#1a2a18);border:1px solid #44c07a;color:#44c07a;border-radius:6px;cursor:pointer;width:100%}
+.resurrect-btn:hover{box-shadow:0 0 10px rgba(68,192,122,.5)}
+.resurrect-panel{display:none;margin-top:10px;background:rgba(0,0,0,.35);border:1px solid #2b3347;border-radius:6px;padding:10px;text-align:left;font-size:12px;line-height:1.6}
+.resurrect-panel.open{display:block}
+.resurrect-panel dt{color:var(--mut);font-style:normal}
+.resurrect-panel dd{margin:0 0 6px;color:var(--ink)}
+.export-btn{margin-top:16px;padding:8px 18px;background:linear-gradient(#1a2a3a,#0f1a28);border:1px solid #8be9ff;color:#8be9ff;border-radius:8px;font:inherit;cursor:pointer}
+.export-btn:hover{box-shadow:0 0 14px rgba(139,233,255,.4)}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -68,6 +76,7 @@ button.ghost{background:transparent}
   <div id="err" class="err" role="alert"></div>
   <div class="bar" id="barw" hidden><i id="bar"></i></div>
   <div id="sum" class="summary"></div>
+  <div id="export-row" hidden><button class="export-btn" id="export">📜 Export obituary report</button></div>
   <section id="yard" class="yard" aria-live="polite"></section>
   <p class="foot">Dead = deprecated or no release in 2+ years. Sickly = 1-2 years. A quiet package can be finished, not dead: check before replacing. Data: public npm registry.</p>
 </main>
@@ -88,13 +97,60 @@ async function fetchMeta(name) {
   } catch (e) { return { error: 'Network error' }; }
 }
 
+async function fetchDownloads(name) {
+  try {
+    const r = await fetch('https://api.npmjs.org/downloads/point/last-week/' + name.replace('/', '%2F'));
+    if (!r.ok) return null;
+    const j = await r.json();
+    return typeof j.downloads === 'number' ? j.downloads : null;
+  } catch (e) { return null; }
+}
+
 async function pool(items, n, fn) { // bounded concurrency
   let i = 0;
   await Promise.all(Array.from({ length: n }, async () => { while (i < items.length) { const k = i++; await fn(items[k], k); } }));
 }
 
+// Keep the last results array so the export button can use it.
+let lastResults = [];
+
+function buildReport(results) {
+  const now = new Date().toISOString();
+  const count = s => results.filter(r => r.c.status === s).length;
+  const emoji = { dead: '⚰', sickly: '🤒', alive: '✅', unknown: '❓' };
+  const lines = [
+    '# Dependency Obituary Report',
+    '',
+    `Scanned: ${now}`,
+    `Packages: ${results.length}  |  Dead: ${count('dead')}  |  Sickly: ${count('sickly')}  |  Alive: ${count('alive')}  |  Unknown: ${count('unknown')}`,
+    '',
+    '---',
+    '',
+  ];
+  for (const r of results) {
+    lines.push(`## ${emoji[r.c.status] || '•'} ${r.name} — ${r.c.status.toUpperCase()}`);
+    lines.push(`**Reason:** ${r.c.reason}`);
+    if (r.meta && r.meta.deprecated) lines.push(`**Deprecated:** ${r.meta.deprecated}`);
+    const alt = Classify.alternative(r.name);
+    if (alt) lines.push(`**Alternative:** ${alt}`);
+    lines.push('');
+  }
+  return lines.join('\n');
+}
+
+function renderResurrectPanel(r) {
+  const alt = Classify.alternative(r.name);
+  const dep = r.meta && r.meta.deprecated ? `<dt>Deprecated</dt><dd>${esc(String(r.meta.deprecated).slice(0, 200))}</dd>` : '';
+  const altHtml = alt ? `<dt>Alternative</dt><dd>${esc(alt)}</dd>` : '';
+  return `<button class="resurrect-btn" aria-expanded="false" data-name="${esc(r.name)}">Resurrect ✦</button>
+    <div class="resurrect-panel" role="region" aria-label="Resurrection guide for ${esc(r.name)}">
+      <dl>${dep}${altHtml}<dt>Downloads last week</dt><dd class="dl-count">Loading…</dd></dl>
+    </div>`;
+}
+
 async function run() {
   $('#err').textContent = ''; $('#yard').innerHTML = ''; $('#sum').innerHTML = '';
+  $('#export-row').hidden = true; lastResults = [];
   let names;
   try { names = Classify.parsePackageJson($('#pkg').value); } catch (e) { $('#err').textContent = e.message; return; }
   $('#go').disabled = true; $('#barw').hidden = false;
@@ -108,13 +164,48 @@ async function run() {
   results.sort((a, b) => order[a.c.status] - order[b.c.status] || a.name.localeCompare(b.name));
   const count = s => results.filter(r => r.c.status === s).length;
   $('#sum').innerHTML = `<div><b>${count('dead')}</b> dead</div><div><b>${count('sickly')}</b> sickly</div><div><b>${count('alive')}</b> alive</div><div><b>${count('unknown')}</b> unknown</div>`;
-  $('#yard').innerHTML = results.map((r, i) => `<article class="stone ${r.c.status}" style="animation-delay:${i * 40}ms">
+  $('#yard').innerHTML = results.map((r, i) => {
+    const canResurrect = r.c.status === 'dead' || r.c.status === 'sickly';
+    return `<article class="stone ${r.c.status}" style="animation-delay:${i * 40}ms">
     <span class="orb"></span><div class="rip">R.I.P.</div><div class="name">${esc(r.name)}</div>
-    <span class="badge">${r.c.status}</span><p class="epi">${esc(Classify.epitaph(r.name, r.c))}</p><div class="why">${esc(r.c.reason)}</div></article>`).join('');
+    <span class="badge">${r.c.status}</span><p class="epi">${esc(Classify.epitaph(r.name, r.c))}</p>
+    <div class="why">${esc(r.c.reason)}</div>
+    ${canResurrect ? renderResurrectPanel(r) : ''}
+    </article>`;
+  }).join('');
+  lastResults = results;
   $('#go').disabled = false; $('#barw').hidden = true;
+  $('#export-row').hidden = false;
 }
+
+// Wire up Resurrect buttons via event delegation (registered once, not per scan)
+$('#yard').addEventListener('click', async function handler(e) {
+    const btn = e.target.closest('.resurrect-btn');
+    if (!btn) return;
+    const panel = btn.nextElementSibling;
+    const open = panel.classList.toggle('open');
+    btn.setAttribute('aria-expanded', String(open));
+    if (open && !btn.dataset.loaded) {
+      btn.dataset.loaded = '1';
+      const name = btn.dataset.name;
+      const count = await fetchDownloads(name);
+      const dlEl = panel.querySelector('.dl-count');
+      if (dlEl) dlEl.textContent = count !== null ? count.toLocaleString() : 'Download count unavailable';
+    }
+});
+
 $('#go').onclick = run;
 $('#sample').onclick = () => { $('#pkg').value = JSON.stringify(SAMPLE, null, 2); run(); };
+$('#export').onclick = () => {
+  if (!lastResults.length) return;
+  const md = buildReport(lastResults);
+  const blob = new Blob([md], { type: 'text/markdown' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = 'obituary-' + Date.now() + '.md';
+  document.body.appendChild(a); a.click();
+  document.body.removeChild(a); URL.revokeObjectURL(url);
+};
 </script>
 </body>
 </html>
