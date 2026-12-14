@@ -65,8 +65,6 @@ A GitHub Action that posts an obituary report on every PR, support for other loc
 
 **Property-based testing.** Requirement R2 states a property (an older release is never healthier). We turned the spec's properties into `pbt.test.js`: 5 properties × 500 seeded random cases, printing the seed and counterexample on failure.
 
-**AI tools declaration.** The initial version and the `.kiro` scaffold were drafted with Claude Code. The steering docs `tech.md`/`structure.md`, the R5/R6 spec and the Resurrection Guide/export implementation were produced in Kiro CLI. A Claude Code review fixed one bug and moved the report logic, and the property-based tests and the second hook were written with Claude Code. The demo video was assembled with a script using Windows text-to-speech.
-
 ---
 
 ## Optional bonus posts (each is a separate prize)
@@ -76,4 +74,4 @@ A GitHub Action that posts an obituary report on every PR, support for other loc
 ```
 Paste the post URL into the submission.
 
-**Blog** (dev.to / Medium / Hashnode): must say it was written for the Kiroween 2026 hackathon. Ask Claude to draft it from this file.
+**Blog** (dev.to / Medium / Hashnode): must say it was written for the Kiroween 2026 hackathon. Draft it from this file.

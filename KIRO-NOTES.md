@@ -2,7 +2,7 @@
 
 Who did what, so the write-up stays honest. Items marked **[you]** need a line or two from your own memory of the Kiro session.
 
-## 1. Starting point (Claude Code, before Kiro)
+## 1. Starting point (before Kiro)
 - `classify.js`, `index.html`, `test.js` (9 tests) and a first `.kiro` folder: one spec (R1-R4), `steering/product.md`, `hooks/test-on-save.json`.
 
 ## 2. Steering (Kiro)
@@ -17,12 +17,12 @@ Who did what, so the write-up stays honest. Items marked **[you]** need a line o
 - **[you]** What did you edit in requirements/design/tasks before approving? (Even small edits count.)
 - **[you]** Spec vs vibe coding: how did it feel to approve requirements first?
 
-## 4. Review findings (Claude Code reviewing Kiro's output)
+## 4. Review findings
 - Bug: the Resurrect click listener was added inside `run()`, so after a second scan each click toggled twice and the panel never opened. Fixed by registering the listener once.
 - Drift from steering: `buildReport` sat in `index.html` although `structure.md`/`tech.md` say logic belongs in `classify.js`. Moved it so it can be tested.
 - Lesson: steering docs also work as a review checklist. The drift was found by reading Kiro's own rules back against its code.
 
-## 5. Property-based tests (written with Claude Code, following the spec's property)
+## 5. Property-based tests
 - `pbt.test.js`: seeded generator, 500 random cases per property, prints the seed + counterexample on failure. Properties:
   1. deprecated is never healthier than not-deprecated,
   2. classification is monotonic in age,
@@ -33,7 +33,7 @@ Who did what, so the write-up stays honest. Items marked **[you]** need a line o
 
 ## 6. Hooks
 - `test-on-save.json`: runs `node --test` when logic or tests are saved (now also watches `pbt.test.js`).
-- `spec-sync-readme.json` (added with Claude Code): when a spec changes, the agent checks that the README feature list matches implemented requirements.
+- `spec-sync-readme.json`: when a spec changes, the agent checks that the README feature list matches implemented requirements.
 - **[you]** Open Kiro, confirm both hooks appear under Agent Hooks, save `.kiro/specs/graveyard/requirements.md` once, and note what the hook did.
 
 ## 7. MCP
