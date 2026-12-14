@@ -33,7 +33,5 @@ Paste a `package.json` and walk through a haunted graveyard where every dependen
 
 **Live API verification (web fetch).** Before writing the design, Kiro used its built-in web fetch tool to call the real npm downloads API four times: `moment`, `request`, a package that does not exist, and a non-existent scoped package (`@scope%2Fname`). That is how the design records the exact response shape and the 404 behaviour, and why the code returns "Download count unavailable" instead of throwing. We had asked for a fetch MCP server, but Kiro's built-in tool covered the need, so no MCP server was added.
 
-**AI tools declaration.** The initial version and the `.kiro` scaffold were drafted with Claude Code. The steering docs `tech.md`/`structure.md`, the R5/R6 spec and the Resurrection Guide/export implementation were produced in Kiro. A Claude Code review then fixed one bug (a duplicate click handler after re-scanning), and the property-based tests and the second hook were written with Claude Code. The demo video was assembled with a script using Windows text-to-speech.
-
 ## License
 MIT
